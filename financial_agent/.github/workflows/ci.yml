@@ -1,0 +1,95 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# A newer push to the same branch makes the in-flight run obsolete.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: typecheck and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # No version here on purpose: action-setup reads the `packageManager`
+      # field in package.json, so the pinned pnpm lives in exactly one place.
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      # Every script passes `--env-file=.env`, and .env is gitignored, so node
+      # exits before running anything unless the file exists. Placeholders are
+      # enough: the four alpacaClient tests that need these read them through
+      # requiredEnv (src/data/stock/alpacaClient.ts) before reaching the stubbed
+      # fetch, and never send them anywhere. Nothing here is a real credential.
+      #
+      # Drop this step once fetchBars takes an injected env the way resolveFeed
+      # in the same file already does.
+      - name: Write a placeholder .env
+        run: |
+          cat > .env <<'EOF'
+          ALPACA_API_KEY_ID=ci-placeholder
+          ALPACA_API_SECRET_KEY=ci-placeholder
+          EOF
+
+      - run: pnpm build
+
+      - run: pnpm test
+
+      # Deterministic gates: trigger replay over labelled price series, the
+      # approval-gate and tool-isolation invariants, and the complex-strategy
+      # corpus. Offline and credential-free — verified by running it with fetch
+      # replaced by a throw. The LLM path is `eval:nl-dsl`, which stays out of CI
+      # because it costs money and needs provider credentials.
+      - run: pnpm eval
+
+  client:
+    name: client build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+          cache-dependency-path: client/pnpm-lock.yaml
+
+      - run: pnpm --prefix client install --frozen-lockfile
+
+      # `client build` is `tsc -b && vite build`, so this typechecks too.
+      - run: pnpm --prefix client build
+
+  lint:
+    name: markdown lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm lint:md

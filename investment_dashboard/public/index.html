@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+  <meta charset="utf-8" /><meta
+    name="viewport"
+    content="width=device-width,initial-scale=1"
+  /><title>Meridian · 投资研究</title>
+  <link rel="stylesheet" href="/style.css" />
+  <body>
+    <nav></nav>
+    <main>
+      <header></header>
+      <section></section>
+    </main>
+    <aside>
+      <div id="bar"></div>
+      <div id="history" hidden></div>
+      <article></article>
+      <footer>
+        <div id="files"></div>
+        <div class="composer">
+          <textarea
+            id="input"
+            placeholder="输入问题，或附上研究资料…"
+            rows="2"
+          ></textarea>
+          <div class="row">
+            <input
+              hidden
+              id="upload"
+              type="file"
+              multiple
+              accept=".md,.csv,.json,.txt,.png,.jpeg,.jpg,.webp"
+            /><button data-act="upload" title="添加文件">
+              <i data-lucide="paperclip"></i></button
+            ><small id="model"></small
+            ><button
+              class="primary push"
+              id="send"
+              data-act="send"
+              title="发送"
+            >
+              <i data-lucide="arrow-up"></i>
+            </button>
+          </div>
+        </div>
+        <small class="note"
+          >Enter 发送　Shift + Enter 换行 · 请核实关键数据</small
+        >
+      </footer>
+    </aside>
+    <dialog></dialog>
+    <output hidden></output>
+    <script src="/icons.js"></script>
+    <script src="/markdown.js"></script>
+    <script src="/chart.js"></script>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

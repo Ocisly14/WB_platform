@@ -1,0 +1,585 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 220 15% 97%;
+        --foreground: 240 10% 3.9%;
+        --card: 220 13% 95%;
+        --card-foreground: 240 10% 3.9%;
+        --popover: 220 15% 98%;
+        --popover-foreground: 240 10% 3.9%;
+        --primary: 240 5.9% 10%;
+        --primary-foreground: 0 0% 98%;
+        --secondary: 220 14% 94%;
+        --secondary-foreground: 240 5.9% 10%;
+        --muted: 220 13% 93%;
+        --muted-foreground: 220 9% 46%;
+        --accent: 220 15% 95%;
+        --accent-foreground: 240 5.9% 10%;
+        --destructive: 0 84.2% 60.2%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 220 13% 88%;
+        --input: 220 13% 90%;
+        --ring: 240 5.9% 10%;
+        /* 1rem read as a consumer chat app. Instruments have tighter corners —
+           this single token pulls every card, button, input and badge in with
+           it, and is the largest part of the "tech, not toy" pass. */
+        --radius: 0.625rem;
+        /* Graph-paper background noise for the app canvas and the chart workspace. */
+        --grid-line: 15 23 42;
+        --grid-alpha: 0.03;
+
+        /* ──────────────────────────────────────────────────────────────
+         * DESIGN LANGUAGE v1 — see docs/2026-07-30-visual-design-language.md
+         *
+         * Components pick a LEVEL from these ladders. They never invent a
+         * number. Before this existed the app carried 12 unrelated shadows
+         * and 60+ hand-rolled alpha values, which is why surfaces read as
+         * pasted on rather than lit.
+         * ────────────────────────────────────────────────────────────── */
+
+        /* Surfaces. Cool-biased (220°) to match --background above; a pure
+           neutral grey reads as inherited rather than chosen. */
+        --canvas:  #EFF1F5;
+        --surface: #F7F8FA;
+        --raised:  #FFFFFF;
+
+        /* Foreground, four steps. Everything text-coloured picks one. */
+        --label-1: rgba(11, 14, 20, 0.92);
+        --label-2: rgba(11, 14, 20, 0.60);
+        --label-3: rgba(11, 14, 20, 0.38);
+        --label-4: rgba(11, 14, 20, 0.22);
+
+        /* Fills, three steps — the only mechanism for interaction states. */
+        --fill-1: rgba(11, 14, 20, 0.05);
+        --fill-2: rgba(11, 14, 20, 0.08);
+        --fill-3: rgba(11, 14, 20, 0.12);
+
+        /* Separators, and the rim light every raised surface carries on its
+           top edge. One light source, from above. */
+        --sep:        rgba(11, 14, 20, 0.10);
+        --sep-strong: rgba(11, 14, 20, 0.18);
+        --rim:        rgba(255, 255, 255, 0.85);
+
+        /* The app's single accent. Interactive and selected — nothing else.
+           Kept as an RGB triplet so Tailwind's `/N` opacity modifier works;
+           --brand is the ready-to-use form for plain CSS. */
+        --brand-rgb: 10 108 216;
+        --brand:     rgb(var(--brand-rgb));
+        --brand-sub: rgb(var(--brand-rgb) / 0.10);
+
+        /* Semantic. Data only, never chrome. */
+        --up-rgb:   11 122 75;
+        --down-rgb: 194 43 74;
+        --hold-rgb: 168 114 12;
+        --up:   rgb(var(--up-rgb));
+        --down: rgb(var(--down-rgb));
+        --hold: rgb(var(--hold-rgb));
+
+        /* Categorical series ramp. Six slots, because the overlay chart caps
+           at six symbols (design §2) — past that the lines occlude each other
+           and the chart stops being readable, so a seventh slot would only
+           encourage an unreadable chart.
+
+           Ordered by how far apart adjacent hues are, not by the spectrum:
+           a two-line overlay is the common case, so slots 1 and 2 (blue vs.
+           orange) are the pair with the widest separation, and that pair also
+           survives the common red-green deficiencies. Re-picked per theme
+           rather than lightened — see the dark block below. */
+        --series-1: #2563EB;
+        --series-2: #C2410C;
+        --series-3: #0F766E;
+        --series-4: #7C3AED;
+        --series-5: #BE185D;
+        --series-6: #4D7C0F;
+
+        /* Elevation. Two-part: a tight contact shadow that pins the object
+           to the page, plus a wide ambient one. Single-layer shadows always
+           read cheap. Pair each with `inset 0 1px 0 var(--rim)`. */
+        --e1: 0 0.5px 1px rgba(11, 14, 20, 0.05), 0 1px 3px -1px rgba(11, 14, 20, 0.07);
+        --e2: 0 1px 2px rgba(11, 14, 20, 0.06), 0 8px 24px -8px rgba(11, 14, 20, 0.16);
+        --e3: 0 2px 4px rgba(11, 14, 20, 0.06), 0 28px 64px -16px rgba(11, 14, 20, 0.26);
+
+        /* Translucent material. The saturate() is the part that matters:
+           blur alone washes the backdrop grey and the material dies. Only
+           for layers with content genuinely continuing behind them. */
+        --material:    saturate(180%) blur(30px);
+        --material-bg: rgba(255, 255, 255, 0.72);
+
+        /* ──────────────────────────────────────────────────────────────
+         * MASTHEAD — design v2 §7. The one surface that does not follow
+         * the theme: a terminal's command bar is ink in both, which is
+         * what anchors the whole app as an instrument rather than a
+         * website. Everything ON the masthead picks from these four —
+         * the global label/fill ladders are theme-relative and would
+         * vanish against a surface that never changes.
+         * ────────────────────────────────────────────────────────────── */
+        --mast:      #0A0D14;
+        --mast-fg-1: rgba(244, 246, 250, 0.92);
+        --mast-fg-2: rgba(244, 246, 250, 0.55);
+        --mast-sep:  rgba(255, 255, 255, 0.10);
+        --mast-fill: rgba(255, 255, 255, 0.07);
+
+        /* Focus glow for the composer: a brand ring with a faint bloom.
+           One definition per theme — the light one is nearly all ring,
+           the dark one is allowed to actually glow. */
+        --glow: 0 0 0 1px rgb(var(--brand-rgb) / 0.45), 0 0 16px rgb(var(--brand-rgb) / 0.12);
+
+        /* Radius scales with the size of the thing. Nested: inner = outer − padding. */
+        --r-xs:  5px;
+        --r-sm:  7px;
+        --r-md:  9px;
+        --r-lg:  12px;
+        --r-xl:  16px;
+        --r-2xl: 20px;
+
+        /* ──────────────────────────────────────────────────────────────
+         * MOTION — design language v2, docs/2026-08-21-visual-design-language-v2.md
+         *
+         * Components reference a primitive (.fin-working, .fin-draw, …);
+         * they never write their own keyframes, exactly as they pick an
+         * elevation instead of writing a shadow. The register is mechanical
+         * — stepped, indexed, self-drawing — never bouncy.
+         * ────────────────────────────────────────────────────────────── */
+        --t-quick: 140ms; /* state changes: hover, selection */
+        --t-move: 240ms; /* travel and growth: layers, arrivals */
+        --t-draw: 600ms; /* self-drawing strokes and rules */
+        /* Layers grow from their trigger. */
+        --ease-out-quick: cubic-bezier(0.2, 0.7, 0.3, 1);
+        /* Mechanical: fast off the stop, hard onto the next one. Used by the
+           stepped working mark — an escapement, not a spinner. */
+        --ease-mech: cubic-bezier(0.7, 0, 0.3, 1);
+        --sidebar-background: 220 15% 96%;
+        --sidebar-foreground: 240 5.3% 26.1%;
+        --sidebar-primary: 240 5.9% 10%;
+        --sidebar-primary-foreground: 220 15% 98%;
+        --sidebar-accent: 220 14% 94%;
+        --sidebar-accent-foreground: 240 5.9% 10%;
+        --sidebar-border: 220 13% 90%;
+        --sidebar-ring: 217.2 91.2% 59.8%;
+    }
+
+    .dark {
+        --background: 229 63% 5%;
+        --foreground: 0 0% 98%;
+        --card: 0 0% 11.5%;
+        --card-foreground: 0 0% 98%;
+        --popover: 0 0% 12%;
+        --popover-foreground: 0 0% 98%;
+        --primary: 0 0% 98%;
+        --primary-foreground: 240 5.9% 10%;
+        --secondary: 240 3.7% 15.9%;
+        --secondary-foreground: 0 0% 98%;
+        --muted: 240 3.7% 15.9%;
+        --muted-foreground: 240 5% 64.9%;
+        --accent: 240 3.7% 15.9%;
+        --accent-foreground: 0 0% 98%;
+        --destructive: 0 62.8% 30.6%;
+        --destructive-foreground: 0 0% 98%;
+        --border: 240 3.7% 15.9%;
+        --input: 240 3.7% 15.9%;
+        --ring: 240 4.9% 83.9%;
+        --sidebar-background: 240 5.9% 10%;
+        --sidebar-foreground: 240 4.8% 95.9%;
+        --sidebar-primary: 224.3 76.3% 48%;
+        --sidebar-primary-foreground: 0 0% 100%;
+        --sidebar-accent: 240 3.7% 15.9%;
+        --sidebar-accent-foreground: 240 4.8% 95.9%;
+        --sidebar-border: 240 3.7% 15.9%;
+        --sidebar-ring: 217.2 91.2% 59.8%;
+        --grid-line: 255 255 255;
+
+        --canvas:  #070A11;
+        --surface: #0D111A;
+        --raised:  #151A25;
+
+        --label-1: rgba(251, 252, 253, 0.94);
+        --label-2: rgba(251, 252, 253, 0.58);
+        --label-3: rgba(251, 252, 253, 0.36);
+        --label-4: rgba(251, 252, 253, 0.20);
+
+        --fill-1: rgba(255, 255, 255, 0.05);
+        --fill-2: rgba(255, 255, 255, 0.09);
+        --fill-3: rgba(255, 255, 255, 0.14);
+
+        --sep:        rgba(255, 255, 255, 0.10);
+        --sep-strong: rgba(255, 255, 255, 0.18);
+        /* On a dark ground the rim light is a faint white, not a bright one. */
+        --rim:        rgba(255, 255, 255, 0.07);
+
+        --brand-rgb: 76 157 255;
+        --brand-sub: rgb(var(--brand-rgb) / 0.14);
+
+        /* Re-picked, not brightened: on #070A11 a plain lighter green goes
+           muddy, so up shifts toward teal and down toward pink. */
+        --up-rgb:   62 207 142;
+        --down-rgb: 255 107 133;
+        --hold-rgb: 229 169 60;
+
+        /* Series ramp, re-picked for the dark ground exactly as up/down were.
+           The light values are all mid-to-dark and would sit at roughly the
+           luminance of the canvas here — a line you have to hunt for is worse
+           than a line in the "wrong" hue, so each slot is re-chosen at a
+           luminance that reads against #070A11 while holding its hue identity,
+           so a chart looks like the same chart across a theme switch. */
+        --series-1: #6AA6FF;
+        --series-2: #FF9E5E;
+        --series-3: #45D6C0;
+        --series-4: #B69CFF;
+        --series-5: #FF7BA8;
+        --series-6: #A9D45A;
+
+        --e1: 0 0.5px 1px rgba(0, 0, 0, 0.40), 0 1px 3px -1px rgba(0, 0, 0, 0.50);
+        --e2: 0 1px 2px rgba(0, 0, 0, 0.50), 0 8px 24px -8px rgba(0, 0, 0, 0.70);
+        --e3: 0 2px 4px rgba(0, 0, 0, 0.50), 0 28px 64px -16px rgba(0, 0, 0, 0.85);
+
+        --material-bg: rgba(13, 17, 26, 0.72);
+
+        /* On the dark canvas the masthead still reads as its own plane:
+           a touch deeper than --canvas, same ink family. */
+        --mast: #06080D;
+
+        --glow: 0 0 0 1px rgb(var(--brand-rgb) / 0.50), 0 0 28px rgb(var(--brand-rgb) / 0.22);
+
+        /* The graph paper may sit one notch higher on ink — the same alpha
+           that whispers on white disappears entirely on #070A11. */
+        --grid-alpha: 0.035;
+    }
+}
+
+@layer base {
+    /*
+     * TEARSHEET TYPOGRAPHY
+     *
+     * No webfont ships with this app, so figures earn their character from
+     * OpenType features rather than from a typeface: tabular figures so a
+     * column of prices lines up at the decimal, and a slashed zero — the
+     * classic terminal tell that separates 0 from O in a price. Applied to
+     * every marked figure, table number, and axis label.
+     */
+    .fin-figure {
+        font-family: theme("fontFamily.mono");
+        font-variant-numeric: tabular-nums slashed-zero;
+        font-feature-settings: "tnum" 1, "zero" 1, "ss01" 1, "cv01" 1;
+        letter-spacing: -0.01em;
+    }
+
+    /* Small caps for mark labels: wide tracking, optical size bump. Set in
+       the figure face (v2 §7) — a section label is part of the instrument's
+       engraving, not of the prose. CJK label text falls through to the
+       system CJK faces in the mono stack's fallbacks. */
+    .fin-label {
+        font-family: theme("fontFamily.mono");
+        font-size: 9.5px;
+        line-height: 1;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.16em;
+        font-variant-numeric: tabular-nums;
+    }
+
+    /*
+     * The brand hairline under the masthead: full-strength at the left edge —
+     * under the FA mark — decaying to nothing before the right. The one place
+     * the accent touches chrome, allowed because it is saying "this is the
+     * instrument's edge", not decorating a control.
+     */
+    .fin-mast-rule {
+        height: 1px;
+        background-image: linear-gradient(
+            90deg,
+            rgb(var(--brand-rgb) / 0.9),
+            rgb(var(--brand-rgb) / 0.25) 30%,
+            transparent 75%
+        );
+    }
+
+    /*
+     * Graph paper. A 32px rule grid at ~4% alpha plus a radial falloff, so the
+     * surface has the texture of chart paper without ever competing with what
+     * is drawn on it. Deliberately below the threshold where you would call it
+     * a pattern — you notice it only when it is removed.
+     */
+    .tech-grid {
+        background-image:
+            linear-gradient(to right, rgb(var(--grid-line) / var(--grid-alpha)) 1px, transparent 1px),
+            linear-gradient(to bottom, rgb(var(--grid-line) / var(--grid-alpha)) 1px, transparent 1px);
+        background-size: 32px 32px;
+        background-position: center center;
+    }
+
+    /* Softens the grid toward the edges so panels do not end on a hard ruling. */
+    .tech-grid-fade {
+        -webkit-mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 35%, transparent 100%);
+        mask-image: radial-gradient(ellipse 120% 90% at 50% 0%, #000 35%, transparent 100%);
+    }
+
+    /*
+     * Translucent material. Used in exactly three places — the sidebar over
+     * the canvas, the composer over the message stream, and the chart panel
+     * header with content scrolling beneath it. Anywhere else there is no
+     * backdrop to see through, and the blur is pure compositing cost.
+     */
+    .material {
+        background: var(--material-bg);
+        -webkit-backdrop-filter: var(--material);
+        backdrop-filter: var(--material);
+    }
+
+    @keyframes fin-rule-sweep {
+        from { transform: scaleX(0); }
+        to { transform: scaleX(1); }
+    }
+
+    /*
+     * A panel-level header draws its bottom rule in from the left, once, as
+     * the panel stands up. The rule rides 1px below the box so it sits on the
+     * header's own border-b and reads as that line being drawn, not a second
+     * line appearing.
+     */
+    .fin-sweep {
+        position: relative;
+    }
+    .fin-sweep::after {
+        content: "";
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: -1px;
+        height: 1px;
+        background: var(--sep-strong);
+        transform-origin: left;
+        animation: fin-rule-sweep var(--t-draw) var(--ease-out-quick) both;
+        pointer-events: none;
+    }
+
+    /*
+     * The working mark's core: a quarter-turn per beat — 300ms turn, 200ms
+     * dwell — so it indexes like an escapement instead of spinning like a
+     * throbber. Applied to the inner rect of WorkingMark's SVG; transform-box
+     * makes the rotation happen about the rect's own centre.
+     */
+    @keyframes fin-working {
+        0% { transform: rotate(0deg); }
+        15% { transform: rotate(90deg); }
+        25% { transform: rotate(90deg); }
+        40% { transform: rotate(180deg); }
+        50% { transform: rotate(180deg); }
+        65% { transform: rotate(270deg); }
+        75% { transform: rotate(270deg); }
+        90% { transform: rotate(360deg); }
+        100% { transform: rotate(360deg); }
+    }
+    .fin-working {
+        transform-box: fill-box;
+        transform-origin: center;
+        animation: fin-working 2s var(--ease-mech) infinite;
+    }
+
+    /*
+     * A stroke that draws itself — the check or cross of a result that just
+     * landed, or a fresh edge in the delegation tree. Callers normalise with
+     * pathLength or set --fin-len to the path's length.
+     */
+    @keyframes fin-draw {
+        from { stroke-dashoffset: var(--fin-len, 1); }
+        to { stroke-dashoffset: 0; }
+    }
+    .fin-draw {
+        stroke-dasharray: var(--fin-len, 1);
+        animation: fin-draw var(--t-draw) var(--ease-out-quick) both;
+    }
+
+    /*
+     * A live pip: the dot stays put while an outline of the same shape grows
+     * out of it and dies — sonar, not blinking. Radius inherits, so the same
+     * class serves a round recording dot and a square feed pip.
+     */
+    @keyframes fin-echo {
+        from { transform: scale(1); opacity: 0.7; }
+        to { transform: scale(2.6); opacity: 0; }
+    }
+    .fin-pip {
+        position: relative;
+    }
+    .fin-pip::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border: 1px solid currentColor;
+        border-radius: inherit;
+        animation: fin-echo 1.6s var(--ease-out-quick) infinite;
+        pointer-events: none;
+    }
+
+    /*
+     * Items taking their places in order: a 4px rise with a 30ms-per-index
+     * cascade. For panels whose contents appear as a set (an expanded task
+     * list) — NEVER for the message stream, which is already in motion
+     * (design v1 §11).
+     */
+    @keyframes fin-rise {
+        from { opacity: 0; transform: translateY(4px); }
+        to { opacity: 1; transform: none; }
+    }
+    .fin-rise {
+        animation: fin-rise var(--t-move) var(--ease-out-quick) both;
+        animation-delay: calc(var(--fin-i, 0) * 30ms);
+    }
+
+    /*
+     * Draughting registration marks on the two free corners of an instrument
+     * window floating over the workspace (topology panel, torn-off chart).
+     * Flush panels never carry them. Offset outward so they read as crop
+     * marks around the object, not a broken border on it.
+     */
+    .fin-corners {
+        position: relative;
+    }
+    .fin-corners::before,
+    .fin-corners::after {
+        content: "";
+        position: absolute;
+        width: 7px;
+        height: 7px;
+        border-color: var(--sep-strong);
+        border-style: solid;
+        pointer-events: none;
+    }
+    .fin-corners::before {
+        left: -4px;
+        top: -4px;
+        border-width: 1px 0 0 1px;
+    }
+    .fin-corners::after {
+        right: -4px;
+        bottom: -4px;
+        border-width: 0 1px 1px 0;
+    }
+
+    /*
+     * A torn-off chart window arriving under the cursor. Short and centred on
+     * itself: the window is already where the user dropped it, so the motion
+     * says "this opened here", not "this travelled from somewhere".
+     */
+    @keyframes fin-window-open {
+        from { transform: scale(0.96); opacity: 0; }
+        to { transform: scale(1); opacity: 1; }
+    }
+
+    .fin-window-open {
+        animation: fin-window-open 120ms ease-out;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .fin-window-open,
+        .fin-working,
+        .fin-draw,
+        .fin-rise,
+        .fin-sweep::after,
+        .fin-pip::after {
+            animation: none;
+        }
+        /* With its draw animation off, a stroke sized by dasharray would be
+           invisible; clear the dash so the glyph simply is. */
+        .fin-draw {
+            stroke-dasharray: none;
+        }
+        .fin-pip::after {
+            display: none;
+        }
+    }
+
+    * {
+        @apply border-border;
+    }
+
+    body {
+        @apply bg-background text-foreground overflow-x-hidden;
+    }
+
+    /* Ensure all elements respect container boundaries */
+    * {
+        max-width: 100%;
+        box-sizing: border-box;
+    }
+
+    /* Handle pre-formatted text that might be too wide */
+    pre, code {
+        word-wrap: break-word;
+        overflow-wrap: break-word;
+        white-space: pre-wrap;
+        max-width: 100%;
+    }
+
+    /* Prevent tables from being too wide */
+    table {
+        max-width: 100%;
+        table-layout: fixed;
+        word-wrap: break-word;
+    }
+
+    /* Custom scrollbar styles */
+    .custom-scrollbar {
+        scrollbar-width: thin;
+        scrollbar-color: rgb(203 213 225) transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgb(203 213 225);
+        border-radius: 3px;
+        transition: background-color 0.2s;
+    }
+
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: rgb(148 163 184);
+    }
+
+    /* Dark mode custom scrollbar */
+    .dark .custom-scrollbar {
+        scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb {
+        background-color: rgba(255, 255, 255, 0.2);
+    }
+
+    .dark .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+        background-color: rgba(255, 255, 255, 0.3);
+    }
+}
+
+@layer utilities {
+    @keyframes workbook-flash {
+        from { background-color: rgb(253 230 138 / 0.6); }
+        to { background-color: transparent; }
+    }
+    .animate-workbook-flash {
+        animation: workbook-flash 2s ease-out;
+    }
+
+    /* Same flash, dimmed for a dark ground: amber-200 at 60% alpha glares
+       against the near-black canvas, so dark swaps to amber-400 at a lower
+       alpha instead — same "something just changed" signal, no glare.
+       Overriding only `animation-name` (not the whole shorthand) keeps the
+       2s/ease-out timing from the base rule; `.dark …` outranks the bare
+       class on specificity alone, matching this file's existing
+       `.dark .custom-scrollbar` override pattern above. */
+    @keyframes workbook-flash-dark {
+        from { background-color: rgb(251 191 36 / 0.25); }
+        to { background-color: transparent; }
+    }
+    .dark .animate-workbook-flash {
+        animation-name: workbook-flash-dark;
+    }
+}

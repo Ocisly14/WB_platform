@@ -1,0 +1,26 @@
+{
+  // Historical design docs and session reports are archives — not linted.
+  // .venv* are Python virtualenvs: their .md files belong to numpy, pip et al.
+  "ignores": [
+    "docs/**",
+    ".superpowers/**",
+    "node_modules/**",
+    "client/**",
+    "data/**",
+    ".venv/**",
+    ".venv-arelle/**"
+  ],
+  "config": {
+    // MD013 caps line length at 80 by default. This repo's prose — README,
+    // CLAUDE.md, and every skill document — is written as one line per
+    // paragraph, deliberately: the skill files are prompts a model reads, not
+    // text a human scrolls. Raising the cap does not help; at a 200-character
+    // limit 778 lines still fail. The rule does not describe this repo.
+    "MD013": false,
+    // MD024 forbids repeated headings. The sector references under
+    // skills/dcf-modeling/references/sectors/ repeat the same sub-headings
+    // under different parents on purpose — that parallel structure is the
+    // point of the documents.
+    "MD024": false
+  }
+}
